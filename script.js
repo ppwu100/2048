@@ -1092,6 +1092,7 @@ class Tile {
 class StarBackground {
     constructor(canvasId) {
         this.canvas = document.getElementById(canvasId);
+        if (!this.canvas) return; // Fail safe
         this.ctx = this.canvas.getContext('2d');
         this.stars = [];
         // Density based on screen size: 1 star per 100x100 pixels approx
