@@ -1,0 +1,972 @@
+:root {
+    --bg-color: #05070a;
+    --board-bg: rgba(15, 20, 35, 0.7);
+    --grid-bg: rgba(30, 40, 60, 0.4);
+    --accent-color: #00d4ff;
+    /* Starlight Cyan */
+    --secondary-accent: #a855f7;
+    /* Nebula Purple */
+    --font-main: 'Outfit', sans-serif;
+    --font-heading: 'Orbitron', sans-serif;
+    --grid-gap: 12px;
+    --tile-radius: 6px;
+    --text-light: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', sans-serif;
+    background: radial-gradient(circle at center bottom, #1b2735 0%, #090a0f 100%);
+    color: #e0e6ed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+}
+
+#star-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Starry Background */
+.star-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 80% 20%, rgba(100, 50, 200, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(0, 200, 255, 0.1) 0%, transparent 40%),
+        radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+    overflow: hidden;
+}
+
+#stars,
+#stars2,
+#stars3 {
+    width: 1px;
+    height: 1px;
+    background: transparent;
+    box-shadow: 1744px 122px #FFF, 134px 1321px #FFF, 92px 859px #FFF;
+    /* Placeholder for SCSS generator, will simply use JS or simplified CSS box shadows for now if needed, but CSS multiple box-shadows is best for static stars. I'll rely on a small trick or just use a simple animation */
+    animation: animStar 50s linear infinite;
+}
+
+#stars::after {
+    content: " ";
+    position: absolute;
+    top: 2000px;
+    width: 1px;
+    height: 1px;
+    background: transparent;
+    box-shadow: 1744px 122px #FFF, 134px 1321px #FFF;
+}
+
+#stars2 {
+    width: 2px;
+    height: 2px;
+    animation: animStar 100s linear infinite;
+}
+
+#stars3 {
+    width: 3px;
+    height: 3px;
+    animation: animStar 150s linear infinite;
+}
+
+@keyframes animStar {
+    from {
+        transform: translateY(0px) rotate(0deg);
+    }
+
+    to {
+        transform: translateY(-2000px) rotate(5deg);
+    }
+}
+
+/* Generate many stars using box-shadow would be tedious manually. 
+   I will use a simpler approach for the background in raw CSS or assume a few static stars for now, 
+   but for "Premium" feel, I'll add a separate animation section below or let JS populate it if really needed. 
+   For now, I'll use a radial gradient texture and some pseudo-elements. */
+
+.star-background::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    background-image:
+        radial-gradient(2px 2px at 20px 30px, #eee, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 40px 70px, #fff, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 90px 40px, #fff, rgba(0, 0, 0, 0)),
+        radial-gradient(2px 2px at 130px 80px, #fff, rgba(0, 0, 0, 0)),
+        radial-gradient(1.5px 1.5px at 160px 120px, #ddd, rgba(0, 0, 0, 0));
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    animation: stars-move 100s linear infinite;
+    opacity: 0.5;
+}
+
+@keyframes stars-move {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle linear infinite;
+    box-shadow: 0 0 5px white;
+}
+
+@keyframes twinkle {
+    0% {
+        opacity: 0.2;
+        transform: scale(0.8);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+
+    100% {
+        opacity: 0.2;
+        transform: scale(0.8);
+    }
+}
+
+
+.game-container {
+    width: 500px;
+    max-width: 95vw;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Ensure all children are centered */
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+}
+
+header {
+    width: 100%;
+    margin-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    opacity: 0;
+    animation: slide-down 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.title-wrapper {
+    display: flex;
+    flex-direction: column;
+    line-height: 0.9;
+}
+
+.title {
+    font-family: var(--font-heading);
+    font-size: 80px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0;
+    text-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+    /* Softened glow */
+}
+
+.subtitle {
+    font-size: 16px;
+    color: var(--accent-color);
+    letter-spacing: 4px;
+    font-weight: 600;
+    margin-top: 5px;
+    text-align: center;
+    /* Center relative to title logic if needed, but here left is fine */
+}
+
+.score-wrapper {
+    display: flex;
+    gap: 10px;
+    align-self: flex-start;
+    /* Align to top of title */
+    padding-top: 10px;
+}
+
+.score-box {
+    position: relative;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 8px 18px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 70px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.score-box::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 6px;
+    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.05);
+    pointer-events: none;
+}
+
+.score-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #ccc;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+}
+
+#score,
+#best-score {
+    font-weight: 700;
+    font-size: 22px;
+    color: #fff;
+}
+
+.header-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.intro-text {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 300;
+    margin: 0;
+}
+
+.glow-button {
+    background: rgba(255, 255, 255, 0.08);
+    /* Acrylic base */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: none;
+    /* Remove border */
+    padding: 12px 24px;
+    border-radius: 12px;
+    color: var(--accent-color);
+    font-family: var(--font-main);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    /* Subtle inner stroke instead */
+}
+
+.glow-button:hover {
+    background: rgba(0, 212, 255, 0.2);
+    color: #fff;
+    box-shadow: 0 0 25px rgba(0, 212, 255, 0.6), inset 0 0 0 1px var(--accent-color);
+    transform: translateY(-2px);
+}
+
+.button-group {
+    display: flex;
+    gap: 15px;
+    width: 100%;
+    justify-content: space-between;
+    /* Spread buttons to fill width */
+    opacity: 0;
+    animation: slide-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.4s;
+}
+
+.glow-button {
+    flex: 1;
+    /* Make buttons equal width to fill container */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.glow-button.secondary-glow {
+    color: #ff00d2;
+    box-shadow: 0 0 15px rgba(255, 0, 210, 0.15), inset 0 0 0 1px rgba(255, 0, 210, 0.3);
+}
+
+.glow-button.tertiary-glow {
+    color: #00ffcc;
+    box-shadow: 0 0 15px rgba(0, 255, 204, 0.15), inset 0 0 0 1px rgba(0, 255, 204, 0.3);
+}
+
+.glow-button.tertiary-glow:hover {
+    background: #00ffcc;
+    color: #000;
+    box-shadow: 0 0 25px #00ffcc;
+}
+
+.glow-button.secondary-glow:hover {
+    background: #ff00d2;
+    color: #fff;
+    box-shadow: 0 0 25px #ff00d2;
+}
+
+.glow-button.active {
+    color: #fff !important;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+    border-color: transparent;
+}
+
+#auto-play-btn.active {
+    background-color: #ff00d2;
+    box-shadow: 0 0 30px #ff00d2;
+}
+
+#easy-mode-btn.active {
+    background-color: #00ffcc;
+    color: #000 !important;
+    box-shadow: 0 0 30px #00ffcc;
+}
+
+/* Mobile Adjustments */
+
+.game-board {
+    --tile-size: calc((100% - (var(--grid-gap) * 5)) / 4);
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    background: rgba(20, 20, 30, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border-radius: 12px;
+    padding: var(--grid-gap);
+    position: relative;
+    opacity: 0;
+    animation: fade-in-scale 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.2s;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: var(--grid-gap);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    touch-action: none;
+
+    /* Animation Variables */
+    --transition-speed: 0.15s;
+    --pop-speed: 0.2s;
+}
+
+.game-board.auto-mode {
+    --transition-speed: 0.08s;
+    --pop-speed: 0.1s;
+}
+
+
+/* Empty grid cells usually behind the tiles. 
+   We will render tiles absolutely positioned for animation, 
+   but can use a background grid for the slots. */
+.grid-cell {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--tile-radius);
+    width: 100%;
+    height: 100%;
+}
+
+.tile {
+    position: absolute;
+    width: calc((100% - (var(--grid-gap) * 5)) / 4);
+    height: calc((100% - (var(--grid-gap) * 5)) / 4);
+    background: rgba(255, 255, 255, 0.05);
+    /* Fallback */
+    border-radius: 8px;
+    /* Slightly rounded for tech/acrylic look */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    font-size: 2.5rem;
+    transition: transform var(--transition-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275),
+        opacity var(--transition-speed) ease-in-out,
+        left var(--transition-speed) ease-in-out,
+        top var(--transition-speed) ease-in-out;
+    z-index: 5;
+    text-align: center;
+    line-height: normal;
+    /* Better for centering with different fonts */
+    /* Remove overflow: hidden to prevent font clipping */
+
+    /* Acrylic Core Styles */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow:
+        inset 0 0 15px rgba(255, 255, 255, 0.1),
+        0 4px 10px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+    color: #fff;
+    text-shadow: 0 0 10px currentColor;
+}
+
+
+
+
+/* Dynamic Font Scaling for large numbers (Desktop/Tablet) */
+.tile-digits-3 {
+    font-size: 2.0rem;
+}
+
+.tile-digits-4 {
+    font-size: 1.5rem;
+}
+
+.tile-digits-5 {
+    font-size: 1.2rem;
+}
+
+.tile-digits-6 {
+    font-size: 1.0rem;
+}
+
+
+.tile-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+}
+
+/* Sci-Fi Acrylic Color Variants with Stable Multi-layer Glows */
+.tile-2 {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+    color: #00d2ff;
+    box-shadow: inset 0 0 15px rgba(0, 210, 255, 0.2), 0 0 12px rgba(0, 210, 255, 0.3);
+    border-color: rgba(0, 210, 255, 0.3);
+}
+
+.tile-4 {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.15), rgba(0, 210, 255, 0.05));
+    color: #00ffff;
+    box-shadow: inset 0 0 15px rgba(0, 255, 255, 0.2), 0 0 15px rgba(0, 255, 255, 0.4);
+    border-color: rgba(0, 255, 255, 0.4);
+}
+
+.tile-8 {
+    background: linear-gradient(135deg, rgba(0, 120, 255, 0.2), rgba(0, 120, 255, 0.05));
+    color: #4facfe;
+    box-shadow: inset 0 0 15px rgba(79, 172, 254, 0.3), 0 0 20px rgba(79, 172, 254, 0.5);
+    border-color: rgba(79, 172, 254, 0.5);
+}
+
+.tile-16 {
+    background: linear-gradient(135deg, rgba(130, 0, 255, 0.2), rgba(130, 0, 255, 0.05));
+    color: #b721ff;
+    box-shadow: inset 0 0 15px rgba(183, 33, 255, 0.3), 0 0 20px rgba(183, 33, 255, 0.5);
+    border-color: rgba(183, 33, 255, 0.5);
+}
+
+.tile-32 {
+    background: linear-gradient(135deg, rgba(255, 0, 212, 0.2), rgba(255, 0, 212, 0.05));
+    color: #ff21d4;
+    box-shadow: inset 0 0 20px rgba(255, 33, 212, 0.3), 0 0 25px rgba(255, 33, 212, 0.6);
+    border-color: rgba(255, 33, 212, 0.5);
+}
+
+.tile-64 {
+    background: linear-gradient(135deg, rgba(255, 0, 85, 0.25), rgba(255, 0, 85, 0.05));
+    color: #ff2168;
+    box-shadow: inset 0 0 20px rgba(255, 33, 104, 0.4), 0 0 30px rgba(255, 33, 104, 0.7);
+    border-color: rgba(255, 33, 104, 0.6);
+}
+
+.tile-128 {
+    background: linear-gradient(135deg, rgba(255, 166, 0, 0.25), rgba(255, 166, 0, 0.05));
+    color: #ffa600;
+    box-shadow: inset 0 0 25px rgba(255, 166, 0, 0.4), 0 0 35px rgba(255, 166, 0, 0.7);
+    border-color: rgba(255, 166, 0, 0.6);
+}
+
+.tile-256 {
+    background: linear-gradient(135deg, rgba(255, 213, 0, 0.3), rgba(255, 213, 0, 0.05));
+    color: #ffd500;
+    box-shadow: inset 0 0 30px rgba(255, 213, 0, 0.5), 0 0 40px rgba(255, 213, 0, 0.8);
+    border-color: rgba(255, 213, 0, 0.7);
+}
+
+.tile-512 {
+    background: linear-gradient(135deg, rgba(200, 255, 0, 0.3), rgba(200, 255, 0, 0.05));
+    color: #c8ff00;
+    box-shadow: inset 0 0 35px rgba(200, 255, 0, 0.5), 0 0 45px rgba(200, 255, 0, 0.8);
+    border-color: rgba(200, 255, 0, 0.7);
+}
+
+.tile-1024 {
+    background: linear-gradient(135deg, rgba(0, 255, 128, 0.3), rgba(0, 255, 128, 0.05));
+    color: #00ff80;
+    box-shadow: inset 0 0 40px rgba(0, 255, 128, 0.5), 0 0 50px rgba(0, 255, 128, 0.9);
+    text-shadow: 0 0 20px #00ff80;
+    border-color: #00ff80;
+}
+
+.tile-2048 {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1));
+    color: #fff;
+    box-shadow:
+        inset 0 0 50px rgba(255, 255, 255, 0.8),
+        0 0 30px #fff,
+        0 0 60px rgba(0, 210, 255, 1);
+    border: 2px solid #fff;
+    animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+    0% {
+        transform: scale(1);
+        box-shadow: inset 0 0 50px rgba(255, 255, 255, 0.8), 0 0 30px #fff, 0 0 60px rgba(0, 210, 255, 1);
+    }
+
+    50% {
+        transform: scale(1.05);
+        box-shadow: inset 0 0 80px rgba(255, 255, 255, 1), 0 0 50px #fff, 0 0 90px rgba(0, 210, 255, 1);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: inset 0 0 50px rgba(255, 255, 255, 0.8), 0 0 30px #fff, 0 0 60px rgba(0, 210, 255, 1);
+    }
+}
+
+
+.tile-new {
+    animation: pop var(--pop-speed) ease-in;
+}
+
+.tile-merged {
+    animation: merge-bounce var(--pop-speed) ease-out;
+    z-index: 20;
+}
+
+.tile-merged::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 40px white;
+    opacity: 0;
+    animation: flash-only var(--pop-speed) ease-out;
+    pointer-events: none;
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    80% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+@keyframes merge-bounce {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes flash-only {
+    0% {
+        opacity: 0.8;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.game-over-overlay,
+.game-won-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at center, rgba(10, 20, 50, 0.4), rgba(5, 7, 10, 0.8));
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    animation: fade-in-acrylic 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.game-over-overlay.hidden,
+.game-won-overlay.hidden {
+    display: none !important;
+}
+
+.game-over-overlay.leaving,
+.game-won-overlay.leaving {
+    animation: fade-out-acrylic 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.acrylic-window {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 24px;
+    padding: 60px 80px;
+    text-align: center;
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 0 20px rgba(255, 255, 255, 0.05);
+    transform: scale(1);
+    animation: pop-window 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.game-won-overlay.leaving .acrylic-window {
+    animation: pop-window-out 0.5s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+
+.win-tag {
+    font-size: 12px;
+    letter-spacing: 5px;
+    color: var(--accent-color);
+    margin-bottom: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.win-title {
+    font-family: var(--font-heading);
+    font-size: 80px;
+    margin: 0;
+    line-height: 1.2;
+    /* Increased to prevent clipping with background-clip: text */
+    padding: 10px 0;
+    /* Add space for descenders/ascenders */
+    background: linear-gradient(to bottom, #fff, #00d2ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 20px rgba(0, 210, 255, 0.5));
+}
+
+.glow-button.secondary {
+    border-color: #fff;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+.glow-button.secondary:hover {
+    background: #fff;
+    color: #003264;
+    box-shadow: 0 0 30px #fff;
+}
+
+.win-number {
+    font-family: var(--font-heading);
+    font-size: 100px;
+    margin: 10px 0 40px 0;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 0.4);
+    letter-spacing: -2px;
+    line-height: 1.1;
+}
+
+@keyframes fade-in-acrylic {
+    from {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+    }
+
+    to {
+        opacity: 1;
+        backdrop-filter: blur(25px);
+    }
+}
+
+@keyframes pop-window {
+    from {
+        transform: scale(0.8) translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fade-out-acrylic {
+    from {
+        opacity: 1;
+        backdrop-filter: blur(25px);
+    }
+
+    to {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+    }
+}
+
+@keyframes pop-window-out {
+    from {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: scale(1.2) translateY(-30px);
+        opacity: 0;
+    }
+}
+
+
+/* Overlays */
+/* The .game-over-overlay and .game-won-overlay are now unified above */
+/* Game Over Specific Overrides */
+.game-over-overlay .win-title {
+    background: none;
+    -webkit-background-clip: unset;
+    background-clip: unset;
+    -webkit-text-fill-color: unset;
+    color: #ffffff;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+}
+
+.game-over-overlay .win-tag {
+    color: rgba(255, 255, 255, 0.7);
+    text-shadow: none;
+}
+
+.game-over-overlay .win-number {
+    color: #fff;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE OVERRIDES (Bottom of file)
+   ========================================== */
+@media (max-width: 600px) {
+
+    /* Header & UI */
+    .header-top {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .title {
+        font-size: 50px;
+    }
+
+    .score-wrapper {
+        gap: 8px;
+        padding-top: 0;
+    }
+
+    .score-box {
+        min-width: 55px;
+        padding: 5px 10px;
+    }
+
+    .score-label {
+        font-size: 9px;
+    }
+
+    #score,
+    #best-score {
+        font-size: 18px;
+    }
+
+    .header-bottom {
+        flex-wrap: wrap;
+        gap: 15px;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .intro-text {
+        display: none;
+    }
+
+    /* Force 3 buttons in a row */
+    .button-group {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .button-group .glow-button,
+    #new-game-btn,
+    #auto-play-btn,
+    #easy-mode-btn {
+        flex: 1;
+        width: auto;
+        /* Override 100% */
+        padding: 10px 0;
+        font-size: 13px;
+        min-width: 0;
+        white-space: nowrap;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Game Board Scaling */
+    .game-board {
+        --transition-speed: 0.1s;
+        --pop-speed: 0.15s;
+        /* Let container control width */
+        width: 100% !important;
+        height: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+        aspect-ratio: 1 / 1;
+    }
+
+    .game-board.auto-mode {
+        --transition-speed: 0.05s;
+        --pop-speed: 0.075s;
+    }
+
+    /* Tile Font Scaling (Mobile) */
+    .tile {
+        font-size: 1.9rem;
+    }
+
+    .tile-digits-3 {
+        font-size: 1.6rem;
+    }
+
+    .tile-digits-4 {
+        font-size: 1.3rem;
+    }
+
+    .tile-digits-5 {
+        font-size: 1rem;
+    }
+
+    .tile-digits-6 {
+        font-size: 0.8rem;
+    }
+
+    /* Win Overlay (Acrylic) Scaling */
+    .acrylic-window {
+        padding: 8vw 6vw;
+        width: 85vw;
+        max-width: none;
+        border-radius: 16px;
+    }
+
+    .win-tag {
+        font-size: 2.2vw;
+        letter-spacing: 1vw;
+        white-space: nowrap;
+    }
+
+    .win-title {
+        font-size: 17vw;
+        line-height: 1.1;
+    }
+
+    .win-number {
+        font-size: 20vw;
+        margin: 4vw 0 8vw 0;
+        line-height: 1;
+        letter-spacing: -0.5vw;
+    }
+}
+
+/* Animations Logic */
+@keyframes slide-down {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fade-in-scale {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
