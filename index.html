@@ -51,9 +51,13 @@
         </div>
 
         <div class="game-over-overlay hidden" id="game-over">
-            <h2>星系坍塌</h2>
-            <p>遊戲結束</p>
-            <button id="retry-btn" class="glow-button">重啟宇宙</button>
+            <div class="acrylic-window">
+                <div class="win-tag">GAME OVER</div>
+                <h2 class="win-title">LOST</h2>
+                <div class="win-number" id="final-score">0</div>
+                <button id="retry-btn" class="glow-button"
+                    style="margin: 0 auto; width: fit-content; min-width: 140px;">重新開始</button>
+            </div>
         </div>
 
         <div class="game-won-overlay hidden" id="game-won">
@@ -61,7 +65,10 @@
                 <div class="win-tag">CONSTELLATION COMPLETE</div>
                 <h2 class="win-title">WIN</h2>
                 <div class="win-number">2048</div>
-                <button id="keep-playing-btn" class="glow-button secondary">繼續</button>
+                <div class="overlay-buttons" style="display: flex; gap: 15px; justify-content: center; width: 100%;">
+                    <button id="keep-playing-btn" class="glow-button">繼續挑戰</button>
+                    <button id="new-game-btn-win" class="glow-button">重新開始</button>
+                </div>
             </div>
         </div>
     </div>

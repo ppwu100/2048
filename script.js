@@ -5,7 +5,7 @@ class Stellar2048 {
         this.gridSize = 4;
         this.grid = [];
         this.score = 0;
-        this.bestScore = localStorage.getItem('stellar2048-best') || 0;
+        this.bestScore = parseInt(localStorage.getItem('stellar2048-best')) || 0;
         this.over = false;
         this.won = false;
         this.keepPlaying = false;
@@ -21,6 +21,9 @@ class Stellar2048 {
         this.scoreDisplay = document.getElementById('score');
         this.bestScoreDisplay = document.getElementById('best-score');
         this.messageContainer = document.querySelector('.game-message');
+
+        // Initialize displays
+        this.bestScoreDisplay.textContent = this.bestScore;
 
         this.setupInput();
         this.setupTouch();
@@ -1006,6 +1009,22 @@ class Stellar2048 {
             this.over = true;
             const gameOver = document.getElementById('game-over');
             const finalScore = document.getElementById('final-score');
+
+            // Check for tile > 2048
+            let maxTile = 0;
+            this.grid.flat().forEach(t => { if (t && t.value > maxTile) maxTile = t.value; });
+
+            const titleEl = gameOver.querySelector('.win-title');
+            const tagEl = gameOver.querySelector('.win-tag');
+
+            if (maxTile > 2048) {
+                if (titleEl) titleEl.textContent = "WIN";
+                if (tagEl) tagEl.textContent = "LEGENDARY";
+            } else {
+                if (titleEl) titleEl.textContent = "LOST";
+                if (tagEl) tagEl.textContent = "GAME OVER";
+            }
+
             if (finalScore) finalScore.textContent = this.score;
             gameOver.classList.remove('hidden');
             this.stopAutoPlay();
@@ -1057,14 +1076,29 @@ class Stellar2048 {
 
     updateScore(score) {
         this.scoreDisplay.textContent = score;
+
+        // Dynamic Font Scaling
+        const len = score.toString().length;
+        if (len > 6) this.scoreDisplay.style.fontSize = '14px';
+        else if (len > 5) this.scoreDisplay.style.fontSize = '16px';
+        else if (len > 4) this.scoreDisplay.style.fontSize = '18px';
+        else this.scoreDisplay.style.fontSize = '22px';
+
         if (score > this.bestScore) {
             this.bestScore = score;
             localStorage.setItem('stellar2048-best', score);
-            this.bestScoreDisplay.textContent = score;
             this.bestScoreDisplay.textContent = this.bestScore;
+
+            // Scale best score font
+            const bestLen = this.bestScore.toString().length;
+            if (bestLen > 6) this.bestScoreDisplay.style.fontSize = '14px';
+            else if (bestLen > 5) this.bestScoreDisplay.style.fontSize = '16px';
+            else if (bestLen > 4) this.bestScoreDisplay.style.fontSize = '18px';
+            else this.bestScoreDisplay.style.fontSize = '22px';
         }
     }
 }
+
 
 class Tile {
     static idCounter = 0;
